@@ -385,6 +385,9 @@ describe("ChatCompletionPostGenerator", () => {
 			const customBaseUrl = "https://models.github.ai/inference/";
 			const customModel = "openai/gpt-4.1-mini";
 
+			// Registered so we can verify that it isn't called
+			server.post("/v1/chat/completions", 500);
+
 			githubServer.post("/inference/chat/completions", {
 				status: 200,
 				body: MOCK_COMPLETION_RESPONSE,
@@ -411,7 +414,13 @@ describe("ChatCompletionPostGenerator", () => {
 			);
 
 			// Verify the GitHub API was called instead of OpenAI
-			assert.equal(server.called("/v1/chat/completions"), false);
+			assert.equal(
+				server.called({
+					url: "/v1/chat/completions",
+					method: "post",
+				}),
+				false,
+			);
 			assert.equal(
 				githubServer.called({
 					url: "/inference/chat/completions",

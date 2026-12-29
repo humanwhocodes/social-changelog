@@ -288,6 +288,10 @@ describe("CLI", () => {
 				env: { GITHUB_TOKEN: "github-token" },
 			});
 
+			// Registered so we can verify that they aren't called
+			githubServer.get("/repos/test-org/test-repo/releases/latest", 500);
+			openAIServer.post("/v1/responses", 500);
+
 			const exitCode = await githubTokenCli.execute([
 				"--org",
 				"test-org",
@@ -309,7 +313,10 @@ describe("CLI", () => {
 				),
 				false,
 			);
-			assert.equal(openAIServer.called("/v1/responses"), false);
+			assert.equal(
+				openAIServer.called({ url: "/v1/responses", method: "post" }),
+				false,
+			);
 		});
 
 		it("should generate social post using ANTHROPIC_API_KEY when OPENAI_API_KEY is not set", async () => {
@@ -352,6 +359,9 @@ describe("CLI", () => {
 				},
 			});
 
+			// Registered so we can verify that it isn't called
+			anthropicServer.post("/v1/messages", 500);
+
 			githubServer.get("/repos/test-org/test-repo/releases/latest", {
 				status: 200,
 				body: MOCK_RELEASE,
@@ -375,7 +385,10 @@ describe("CLI", () => {
 
 			assert.equal(exitCode, 0);
 			assert.equal(testConsole.logs[0], "Generated post");
-			assert.equal(anthropicServer.called("/v1/messages"), false);
+			assert.equal(
+				anthropicServer.called({ url: "/v1/messages", method: "post" }),
+				false,
+			);
 		});
 
 		it("should error when no API key is provided", async () => {
