@@ -9,6 +9,7 @@
     "lib": ["ESNext", "dom", "DOM.Iterable"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
+    "rootDir": "src",
     "outDir": "dist",
     "types": ["node"]
   }
